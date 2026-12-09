@@ -193,7 +193,7 @@ setup-maia-nfs:
   CONTENT
 
   sudo systemctl daemon-reload
-  sudo systemctl enable --now var-mnt-Astradora.mount
+  sudo systemctl enable --now "$ESCAPED_NAME"
 
 # Set up 2TB Games Please
 setup-games-please:
@@ -219,7 +219,7 @@ setup-games-please:
   CONTENT
 
   sudo systemctl daemon-reload
-  sudo systemctl enable --now $ESCAPED_NAME
+  sudo systemctl enable --now "$ESCAPED_NAME"
 
 # Set up Star Citizen drive
 setup-star-citizen:
@@ -245,7 +245,7 @@ setup-star-citizen:
   CONTENT
 
   sudo systemctl daemon-reload
-  sudo systemctl enable --now $ESCAPED_NAME
+  sudo systemctl enable --now "$ESCAPED_NAME"
 
 # Fix user flatpak overrides
 fix-user-flatpak-overrides:
