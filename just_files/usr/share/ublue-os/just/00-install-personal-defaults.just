@@ -173,48 +173,79 @@ enable-yggdrasil:
 # Set up Maia NFS share as Astradora
 setup-maia-nfs:
   #!/usr/bin/bash
-  sudo bash -c 'cat >/etc/systemd/system/var-mnt-Astradora.mount <<CONTENT
+  DRIVENAME="Astradora"
+  MOUNTPATH="/var/mnt/$DRIVENAME"
+  ESCAPED_NAME=$(systemd-escape --path --suffix=mount "$MOUNTPATH")
+  UNIT_FILEPATH="/etc/systemd/system/$ESCAPED_NAME"
+  sudo dd of="$UNIT_FILEPATH" <<CONTENT
   [Unit]
-  Description=Maia NFS network share (mounted as Astradora)
+  Description=Maia NFS network share (mounted as $DRIVENAME)
   
   [Mount]
   What=10.0.0.2:/
-  Where=/var/mnt/Astradora
+  Where=$MOUNTPATH
   Type=nfs4
   # Options=rw,user,noexec,noauto,x-systemd.automount,x-mount.mkdir,gid=1000,uid=1000,x-gvfs-name=Astradora
-  Options=x-mount.mkdir,x-gvfs-name=Astradora
+  Options=x-mount.mkdir,x-gvfs-name=$DRIVENAME
   
   [Install]
   WantedBy=multi-user.target
-  CONTENT'
+  CONTENT
 
   sudo systemctl daemon-reload
-  sudo systemctl start var-mnt-Astradora.mount
-  sudo systemctl enable var-mnt-Astradora.mount
+  sudo systemctl enable --now var-mnt-Astradora.mount
 
 # Set up 2TB Games Please
 setup-games-please:
   #!/usr/bin/bash
-  GAMESPLEASE=$(systemd-escape --path --suffix=mount "/var/mnt/Games Please")
-  GAMESPLEASE_FILEPATH=/etc/systemd/system/$GAMESPLEASE
+  UUID_TO_MOUNT=574b2aaa-145e-46b6-9809-13eed66d9160
+  DRIVENAME="Games Please"
+  MOUNTPATH="/var/mnt/$DRIVENAME"
+  ESCAPED_NAME=$(systemd-escape --path --suffix=mount "$MOUNTPATH")
+  UNIT_FILEPATH="/etc/systemd/system/$ESCAPED_NAME"
 
-  sudo bash -c "cat >'/etc/systemd/system/$GAMESPLEASE' <<CONTENT
+  sudo dd of="$UNIT_FILEPATH" <<CONTENT
   [Unit]
-  Description=Games Please (2TB WD-WXB2A613ADY4)
+  Description=$DRIVENAME (2TB WD-WXB2A613ADY4)
   
   [Mount]
-  What=UUID=574b2aaa-145e-46b6-9809-13eed66d9160
-  Where=/var/mnt/Games Please
+  What=UUID=$UUID_TO_MOUNT
+  Where=$MOUNTPATH
   Type=ext4
-  Options=x-mount.mkdir,x-gvfs-name=Games Please
+  Options=x-mount.mkdir,x-gvfs-name=$DRIVENAME
   
   [Install]
   WantedBy=multi-user.target
-  CONTENT"
+  CONTENT
 
   sudo systemctl daemon-reload
-  sudo systemctl start $GAMESPLEASE
-  sudo systemctl enable $GAMESPLEASE
+  sudo systemctl enable --now $ESCAPED_NAME
+
+# Set up Star Citizen drive
+setup-star-citizen:
+  #!/usr/bin/bash
+  UUID_TO_MOUNT=86a28b00-08ba-44ce-be1d-3c5454003279
+  DRIVENAME="Star Citizen"
+  MOUNTPATH="/var/mnt/$DRIVENAME"
+  ESCAPED_NAME=$(systemd-escape --path --suffix=mount "$MOUNTPATH")
+  UNIT_FILEPATH="/etc/systemd/system/$ESCAPED_NAME"
+
+  sudo dd of="$UNIT_FILEPATH" <<CONTENT
+  [Unit]
+  Description=$DRIVENAME
+  
+  [Mount]
+  What=UUID=$UUID_TO_MOUNT
+  Where=$MOUNTPATH
+  Type=ext4
+  Options=nofail,nosuid,nodev,user,x-mount.mkdir,x-gvfs-show,x-gvfs-name=$DRIVENAME
+  
+  [Install]
+  WantedBy=multi-user.target
+  CONTENT
+
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now $ESCAPED_NAME
 
 # Fix user flatpak overrides
 fix-user-flatpak-overrides:
