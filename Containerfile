@@ -1,6 +1,7 @@
 # Build Glass effect: https://github.com/4v3ngR/kwin-effects-glass
 FROM ghcr.io/ublue-os/bazzite:stable AS build-glass
-RUN dnf5 -y install git cmake extra-cmake-modules gcc-g++ \
+RUN dnf5 -y --disableexcludes=all --allowerasing install \
+                    git cmake extra-cmake-modules gcc-g++ \
                     kf6-kwindowsystem-devel plasma-workspace-devel \
                     libplasma-devel qt6-qtbase-private-devel qt6-qtbase-devel \
                     cmake kwin-devel extra-cmake-modules kwin-devel \
